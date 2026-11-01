@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Người dùng{% endblock %}
+{% block body %}
+<h1 class="text-2xl font-bold mb-4">Quản lý người dùng</h1>
+<form method="post" action="{{ url_for('user_new') }}" class="bg-white p-4 rounded shadow grid sm:grid-cols-5 gap-2 mb-6">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="username" placeholder="Tên đăng nhập" required class="border rounded px-2 py-1">
+  <input name="full_name" placeholder="Họ tên" class="border rounded px-2 py-1">
+  <input name="password" type="password" placeholder="Mật khẩu (≥6)" required class="border rounded px-2 py-1">
+  <select name="role" class="border rounded px-2 py-1"><option value="student">Học sinh</option><option value="teacher">Giáo viên</option><option value="admin">Quản trị</option></select>
+  <button class="bg-py-blue text-white rounded px-3 py-1">Tạo tài khoản</button>
+</form>
+<div class="bg-white rounded shadow overflow-x-auto"><table class="w-full text-sm">
+<thead class="bg-slate-100 text-left"><tr><th class="p-2">Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th>Mật khẩu mới</th><th></th></tr></thead>
+{% for u in rows %}<tr class="border-t">
+  <td class="p-2 font-medium">{{ u.username }}</td><td>{{ u.full_name }}</td>
+  <td><form method="post" action="{{ url_for('user_role', uid=u.id) }}" class="flex gap-1"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="role" class="border rounded px-1">{% for r in ROLES %}<option value="{{ r }}" {{ 'selected' if r==u.role }}>{{ {'admin':'Quản trị','teacher':'Giáo viên','student':'Học sinh'}[r] }}</option>{% endfor %}</select>
+    <button class="text-py-blue">Lưu</button></form></td>
+  <td><form method="post" action="{{ url_for('user_pw', uid=u.id) }}" class="flex gap-1"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="password" type="password" placeholder="••••••" class="border rounded px-1 w-28"><button class="text-py-blue">Đặt</button></form></td>
+  <td>{% if u.id != g.user.id %}<form method="post" action="{{ url_for('user_del', uid=u.id) }}" onsubmit="return confirm('Xoá {{ u.username }}?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-red-600">Xoá</button></form>{% endif %}</td>
+</tr>{% endfor %}
+</table></div>
+{% endblock %}

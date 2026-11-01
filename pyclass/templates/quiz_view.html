@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "_rank.html" import rank_table with context %}{% block title %}{{ z.title }}{% endblock %}
+{% block body %}
+<div class="flex items-start gap-3 mb-4">
+  <div><h1 class="text-2xl font-bold">{{ z.title }}</h1><p class="text-sm text-slate-500">GV: {{ z.teacher }} · {{ qs|length }} câu</p></div>
+  {% if g.user.role in ('teacher','admin') %}<div class="ml-auto flex gap-3 text-sm items-center">
+    <a href="{{ url_for('quiz_edit', qid=z.id) }}" class="text-py-blue">Sửa</a>
+    <form method="post" action="{{ url_for('quiz_del', qid=z.id) }}" onsubmit="return confirm('Xoá đề và mọi bài làm?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-red-600">Xoá</button></form></div>{% endif %}
+</div>
+{% if z.description %}<p class="mb-4 whitespace-pre-wrap">{{ z.description }}</p>{% endif %}
+
+{% set review = att or g.user.role != 'student' %}
+{% if att %}<div class="mb-5 bg-py-dark text-white rounded p-4 flex flex-wrap gap-8 items-center">
+  <div><div class="text-3xl font-bold text-py-yellow">{{ att.score }}<span class="text-base text-white font-normal">/10</span></div><div class="text-sm text-slate-300">Đúng {{ att.correct }}/{{ att.total }} câu</div></div>
+  {% if me %}<div><div class="text-2xl font-semibold">#{{ me.rank }} <span class="text-sm font-normal text-slate-300">/ {{ board|length }} bạn đã làm đề này</span></div><div class="text-sm text-slate-300">Hạng trong đề</div></div>{% endif %}
+  <a href="{{ url_for('ranking') }}" class="ml-auto underline text-sm">Xếp hạng chung</a></div>{% endif %}
+
+{% if g.user.role == 'student' and not att %}<form method="post" action="{{ url_for('quiz_submit', qid=z.id) }}" onsubmit="return confirm('Nộp bài? Mỗi đề chỉ được làm một lần.')"><input type="hidden" name="csrf" value="{{ csrf }}">{% endif %}
+{% for q in qs %}
+<fieldset class="bg-white p-4 rounded shadow mb-3">
+  <p class="font-medium whitespace-pre-wrap mb-2">Câu {{ loop.index }}. {{ q.text }}</p>
+  {% for k in 'abcd' %}{% if q['opt_' + k] %}
+  {% set chosen = ans.get(q.id) == k %}
+  <label class="flex gap-2 items-start py-1 px-2 rounded {{ 'ok-ans bg-green-100' if review and q.correct == k else ('bg-red-100' if review and chosen) }}">
+    {% if review %}<span class="w-4">{{ '✔' if q.correct == k else ('✘' if chosen) }}</span>{% else %}<input type="radio" name="q{{ q.id }}" value="{{ k }}" class="mt-1">{% endif %}
+    <span>{{ k|upper }}. {{ q['opt_' + k] }}</span></label>
+  {% endif %}{% endfor %}
+  {% if att and not ans.get(q.id) %}<p class="text-xs text-red-600 mt-1">Bạn bỏ trống câu này.</p>{% endif %}
+</fieldset>{% endfor %}
+{% if g.user.role == 'student' and not att %}<button class="bg-py-blue text-white rounded px-5 py-2">Nộp bài</button> <span class="text-xs text-slate-500">Câu bỏ trống tính là sai.</span></form>{% endif %}
+
+{% if board or g.user.role != 'student' %}
+<h2 class="text-lg font-semibold mt-8 mb-2">Xếp hạng đề này</h2>
+{{ rank_table(board, quiz=True, reset=g.user.role != 'student') }}{% endif %}
+{% endblock %}
