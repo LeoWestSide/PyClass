@@ -2,6 +2,7 @@ services:
   - type: web
     name: pyclass
     runtime: python
+    rootDir: pyclass
     plan: free               # đổi thành starter nếu không muốn web "ngủ" sau 15 phút
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT
