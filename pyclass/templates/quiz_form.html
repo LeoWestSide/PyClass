@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Soạn đề{% endblock %}
+{% block body %}
+<h1 class="text-2xl font-bold mb-4">{{ 'Sửa đề trắc nghiệm' if z and z.id else 'Tạo đề trắc nghiệm' }}</h1>
+<form method="post" class="bg-white p-6 rounded shadow space-y-4">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="block text-sm font-medium">Tiêu đề<input name="title" required value="{{ z.title if z }}" class="mt-1 w-full border rounded px-3 py-2 font-normal"></label>
+  <label class="block text-sm font-medium">Mô tả<textarea name="description" rows="2" class="mt-1 w-full border rounded px-3 py-2 font-normal">{{ z.description if z }}</textarea></label>
+  <label class="block text-sm font-medium">Thời gian làm bài (phút, 0 = không giới hạn)<input name="duration_min" type="number" min="0" max="600" value="{{ (z.duration_min if z else 0) or 0 }}" class="mt-1 w-32 border rounded px-3 py-2 font-normal"></label>
+  <label class="block text-sm font-medium">Danh sách câu hỏi
+    <textarea name="questions" rows="16" {{ 'readonly' if locked }} class="mt-1 w-full border rounded px-3 py-2 font-mono text-sm font-normal {{ 'bg-slate-100' if locked }}">{{ text }}</textarea></label>
+  {% if locked %}<p class="text-sm text-amber-700">Đã có học sinh làm đề này nên không sửa được câu hỏi. Hãy bấm "Cho làm lại" ở các bài làm nếu cần sửa.</p>
+  {% else %}<pre class="bg-slate-100 rounded p-3 text-xs">Python dùng ký hiệu nào để viết chú thích?
+A. //
+B. #
+C. --
+D. /* */
+Đáp án: B
+
+Kết quả của len("abc") là gì?
+A. 2
+B. 3
+Đáp án: B</pre>
+  <p class="text-xs text-slate-500">Mỗi câu cách nhau một dòng trống. Có 2–4 đáp án (A–D) và một dòng "Đáp án: X".</p>{% endif %}
+  <div class="flex gap-2"><button class="bg-py-blue text-white rounded px-4 py-2">Lưu đề</button><a href="{{ url_for('quizzes') }}" class="px-4 py-2 text-slate-600">Huỷ</a></div>
+</form>
+{% endblock %}

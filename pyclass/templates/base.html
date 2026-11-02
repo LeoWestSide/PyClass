@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}PyClass{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{py:{blue:'#306998',dark:'#1e3a56',yellow:'#ffd43b'}}}}}</script>
+</head>
+<body class="bg-stone-50 text-slate-800 min-h-screen">
+{% if g.user %}
+<nav class="bg-py-dark text-white">
+  <div class="max-w-5xl mx-auto px-4 h-14 flex items-center gap-6">
+    <a href="{{ url_for('lessons') }}" class="font-bold text-lg">Py<span class="text-py-yellow">Class</span></a>
+    <a href="{{ url_for('lessons') }}" class="text-sm text-slate-200 hover:text-white">Bài học</a>
+    <a href="{{ url_for('quizzes') }}" class="text-sm text-slate-200 hover:text-white">Trắc nghiệm</a>
+    <a href="{{ url_for('ranking') }}" class="text-sm text-slate-200 hover:text-white">Xếp hạng</a>
+    {% if g.user.role == 'admin' %}<a href="{{ url_for('users') }}" class="text-sm text-slate-200 hover:text-white">Người dùng</a>{% endif %}
+    {% if g.user.role in ('teacher','admin') %}<a href="{{ url_for('lesson_new') }}" class="text-sm text-slate-200 hover:text-white">Tạo bài mới</a>{% endif %}
+    <div class="ml-auto flex items-center gap-3 text-sm">
+      <span>{{ g.user.full_name }}</span>
+      <span class="px-2 py-0.5 rounded bg-py-yellow text-py-dark text-xs font-semibold">{{ {'admin':'Quản trị','teacher':'Giáo viên','student':'Học sinh'}[g.user.role] }}</span>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-slate-300 hover:text-white">Đăng xuất</button></form>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="max-w-5xl mx-auto px-4 py-8">
+  {% for cat, m in get_flashed_messages(with_categories=true) %}
+  <div class="mb-4 px-4 py-2 rounded text-sm {{ 'bg-green-100 text-green-800' if cat=='ok' else 'bg-red-100 text-red-800' }}">{{ m }}</div>
+  {% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body></html>

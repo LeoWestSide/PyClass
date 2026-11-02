@@ -1,0 +1,10 @@
+{% macro rank_table(rows, quiz=False, reset=False, viol=None) %}
+<div class="bg-white rounded shadow overflow-x-auto"><table class="w-full text-sm">
+<thead class="bg-slate-100 text-left"><tr><th class="p-2 w-16">Hạng</th><th>Học sinh</th><th>{{ 'Điểm' if quiz else 'Tổng điểm' }}</th>{% if not quiz %}<th>Số đề đã làm</th>{% endif %}<th>Câu đúng</th>{% if viol is not none %}<th>Rời trang</th>{% endif %}{% if reset %}<th></th>{% endif %}</tr></thead>
+{% for r in rows %}<tr class="border-t {{ 'bg-py-yellow/25 font-semibold' if r.id == g.user.id }}">
+  <td class="p-2">{{ r.rank }}</td><td>{{ r.full_name }}{{ ' (bạn)' if r.id == g.user.id }}</td><td>{{ '%.2f'|format(r.total) }}</td>
+  {% if not quiz %}<td>{{ r.n }}</td>{% endif %}<td>{{ r.correct }}</td>{% if viol is not none %}<td>{{ viol.get(r.id, 0) }}</td>{% endif %}
+  {% if reset %}<td><form method="post" action="{{ url_for('attempt_reset', aid=r.aid) }}" onsubmit="return confirm('Xoá bài làm để học sinh làm lại?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-red-600">Cho làm lại</button></form></td>{% endif %}
+</tr>{% else %}<tr><td colspan="6" class="p-4 text-slate-500">Chưa có dữ liệu.</td></tr>{% endfor %}
+</table></div>
+{% endmacro %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Đăng nhập · PyClass{% endblock %}
+{% block body %}
+<form method="post" class="max-w-sm mx-auto mt-16 bg-white p-8 rounded-lg shadow space-y-4">
+  <h1 class="text-2xl font-bold text-py-dark">Py<span class="text-py-blue">Class</span></h1>
+  <p class="text-sm text-slate-500">Đăng nhập để học và dạy Python.</p>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="username" placeholder="Tên đăng nhập" required class="w-full border rounded px-3 py-2">
+  <input name="password" type="password" placeholder="Mật khẩu" required class="w-full border rounded px-3 py-2">
+  <button class="w-full bg-py-blue hover:bg-py-dark text-white rounded py-2 font-medium">Đăng nhập</button>
+</form>
+{% endblock %}
