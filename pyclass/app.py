@@ -65,7 +65,7 @@ if DATABASE_URL:
     from psycopg.rows import dict_row
     from psycopg_pool import ConnectionPool
     IntegrityError = psycopg.IntegrityError
-    pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=int(os.environ.get("DB_POOL", 5)), open=True,
+    pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=int(os.environ.get("DB_POOL", 10)), open=True,
                           kwargs={"row_factory": dict_row, "prepare_threshold": None},
                           check=ConnectionPool.check_connection)
 else:
