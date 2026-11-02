@@ -76,6 +76,7 @@ class Conn:
     def __init__(self):
         self.pg = bool(DATABASE_URL)
         if self.pg:
+            print("[DB POOL]", pool.get_stats(), flush=True)
             self.c = pool.getconn()
         else:
             self.c = sqlite3.connect(DB)
@@ -104,9 +105,19 @@ class Conn:
     def rollback(self): self.c.rollback()
     def close(self):
         if self.pg:
-            self.c.rollback()      # kết thúc giao dịch đọc còn mở trước khi trả về pool
-            pool.putconn(self.c)
-        else: self.c.close()
+            try:
+                self.c.rollback()
+            except Exception:
+            # Connection có vấn đề, đóng connection
+                try:
+                    self.c.close()
+                except Exception:
+                    pass
+            finally:
+            # Luôn thực hiện trả connection về pool
+                pool.putconn(self.c)
+        else:
+            self.c.close()
 
 def db():
     if "db" not in g:
