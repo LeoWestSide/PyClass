@@ -10,17 +10,14 @@
 <div class="grid sm:grid-cols-2 gap-4">
 {% for z in rows %}
 <a href="{{ url_for('quiz_view', qid=z.id) }}" class="block bg-white rounded shadow p-4 border-l-4 border-py-blue hover:border-py-yellow">
-<<<<<<< HEAD
   <h2 class="font-semibold text-lg">{{ z.title }}{% if not z.is_open %} <span class="ml-1 text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded align-middle">🔒 Đã khóa</span>{% endif %}</h2>
   <p class="text-sm text-slate-500 mt-1">GV: {{ z.teacher }} · {{ z.nq }} câu{% if z.duration_min %} · {{ z.duration_min }} phút{% endif %}</p>
   <p class="text-sm mt-2">{% if g.user.role=='student' %}
     {% if z.score is none %}<span class="text-amber-600">Chưa làm</span>{% else %}<span class="text-green-700 font-medium">{{ z.score }}/10 (đúng {{ z.correct }}/{{ z.total }})</span>{% if z.time_sec is not none %}<span class="text-slate-500"> · ⏱ {{ z.time_sec|dur }}</span>{% endif %}{% endif %}
-=======
   <h2 class="font-semibold text-lg">{{ z.title }}</h2>
   <p class="text-sm text-slate-500 mt-1">GV: {{ z.teacher }} · {{ z.nq }} câu{% if z.duration_min %} · {{ z.duration_min }} phút{% endif %}</p>
   <p class="text-sm mt-2">{% if g.user.role=='student' %}
     {% if z.score is none %}<span class="text-amber-600">Chưa làm</span>{% else %}<span class="text-green-700 font-medium">{{ z.score }}/10 (đúng {{ z.correct }}/{{ z.total }})</span>{% endif %}
->>>>>>> 12782c3163a521bc03ed2241024ce7a2c50f965a
   {% else %}{{ z.na }} bài làm{% endif %}</p>
 </a>{% endfor %}
 </div>
