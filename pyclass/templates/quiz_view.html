@@ -1,0 +1,105 @@
+{% extends "base.html" %}{% from "_rank.html" import rank_table with context %}{% block title %}{{ z.title }}{% endblock %}
+{% block body %}
+{% set student = g.user.role == 'student' %}
+{% set taking = student and not att and st %}
+{% set review = att or not student %}
+{% if student %}<style>.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}@media print{body{display:none!important}}</style>{% endif %}
+<div class="flex items-start gap-3 mb-4">
+  <div><h1 class="text-2xl font-bold">{{ z.title }}{% if not z.is_open %} <span class="ml-1 text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded align-middle">🔒 Đã khóa</span>{% endif %}</h1><p class="text-sm text-slate-500">GV: {{ z.teacher }} · {{ nq }} câu{% if z.duration_min %} · {{ z.duration_min }} phút{% endif %}</p></div>
+  {% if g.user.role in ('teacher','admin') %}<div class="ml-auto flex gap-3 text-sm items-center">
+    <form method="post" action="{{ url_for('quiz_toggle', qid=z.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="font-medium {{ 'text-green-700' if not z.is_open else 'text-amber-700' }}">{{ '🔓 Mở đề' if not z.is_open else '🔒 Khóa đề' }}</button></form>
+    <a href="{{ url_for('quiz_edit', qid=z.id) }}" class="text-py-blue">Sửa</a>
+    <form method="post" action="{{ url_for('quiz_del', qid=z.id) }}" onsubmit="return confirm('Xoá đề và mọi bài làm?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-red-600">Xoá</button></form></div>{% endif %}
+</div>
+{% if z.description %}<p class="mb-4 whitespace-pre-wrap">{{ z.description }}</p>{% endif %}
+
+{% if att %}<div class="mb-5 bg-py-dark text-white rounded p-4 flex flex-wrap gap-8 items-center">
+  <div><div class="text-3xl font-bold text-py-yellow">{{ att.score }}<span class="text-base text-white font-normal">/10</span></div><div class="text-sm text-slate-300">Đúng {{ att.correct }}/{{ att.total }} câu</div></div>
+  {% if att.time_sec is not none %}<div><div class="text-2xl font-semibold">⏱ {{ att.time_sec|dur }}</div><div class="text-sm text-slate-300">Thời gian hoàn thành{% if z.duration_min %} (giới hạn {{ z.duration_min }} phút){% endif %}</div></div>{% endif %}
+  {% if me %}<div><div class="text-2xl font-semibold">#{{ me.rank }} <span class="text-sm font-normal text-slate-300">/ {{ board|length }} bạn đã làm đề này</span></div><div class="text-sm text-slate-300">Hạng trong đề</div></div>{% endif %}
+  <a href="{{ url_for('ranking') }}" class="ml-auto underline text-sm">Xếp hạng chung</a></div>{% endif %}
+
+{% if student and not att and not st %}
+<div class="bg-white p-6 rounded shadow max-w-xl space-y-3">
+  <h2 class="text-lg font-semibold">Trước khi bắt đầu</h2>
+  <ul class="list-disc pl-5 text-sm space-y-1">
+    <li>Đề gồm <b>{{ nq }}</b> câu; thời gian làm bài: <b>{{ (z.duration_min ~ ' phút') if z.duration_min else 'không giới hạn' }}</b>.</li>
+    <li>Mỗi đề chỉ làm <b>một lần</b>. Đồng hồ chạy ngay khi bấm Bắt đầu và <b>không dừng</b> nếu bạn thoát trang.</li>
+    <li>Hết giờ, bài tự động được nộp theo những câu bạn đã chọn.</li>
+    <li>Nội dung đề được bảo vệ: không sao chép, không in. Mỗi lần rời khỏi trang làm bài đều được ghi lại cho giáo viên.</li>
+  </ul>
+  {% if z.is_open %}<form method="post" action="{{ url_for('quiz_start', qid=z.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bg-py-blue text-white rounded px-5 py-2">Bắt đầu làm bài</button></form>{% else %}<p class="text-amber-700 font-medium">🔒 Đề đang bị khóa. Hãy chờ giáo viên mở đề.</p>{% endif %}
+</div>
+{% else %}
+<div id="quizbox" class="{{ 'nocopy' if student }}">
+{% if taking %}
+<div class="sticky top-0 z-30 bg-white border rounded shadow px-4 py-2 mb-3 flex flex-wrap gap-4 items-center">
+  <span class="text-sm text-slate-500">Thời gian còn lại</span><span id="clock" class="text-xl font-bold tabular-nums">--:--</span>
+  <span id="warn" class="text-sm text-red-600">{% if st.violations %}Bạn đã rời khỏi trang {{ st.violations }} lần — giáo viên sẽ thấy.{% endif %}</span>
+</div>
+<form id="qf" method="post" action="{{ url_for('quiz_submit', qid=z.id) }}" onsubmit="return confirm('Nộp bài? Mỗi đề chỉ được làm một lần.')"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% endif %}
+{% for q in qs %}
+<fieldset class="bg-white p-4 rounded shadow mb-3">
+  <p class="font-medium whitespace-pre-wrap mb-2">Câu {{ loop.index }}. {{ q.text }}</p>
+  {% for k in 'abcd' %}{% if q['opt_' + k] %}
+  {% set chosen = ans.get(q.id) == k %}
+  <label class="flex gap-2 items-start py-1 px-2 rounded {{ 'ok-ans bg-green-100' if review and q.correct == k else ('bg-red-100' if review and chosen) }}">
+    {% if review %}<span class="w-4">{{ '✔' if q.correct == k else ('✘' if chosen) }}</span>{% else %}<input type="radio" name="q{{ q.id }}" value="{{ k }}" class="mt-1" {{ 'checked' if draft.get(q.id|string) == k }}>{% endif %}
+    <span>{{ k|upper }}. {{ q['opt_' + k] }}</span></label>
+  {% endif %}{% endfor %}
+  {% if att and not ans.get(q.id) %}<p class="text-xs text-red-600 mt-1">Bạn bỏ trống câu này.</p>{% endif %}
+</fieldset>{% endfor %}
+{% if taking %}<button class="bg-py-blue text-white rounded px-5 py-2">Nộp bài</button> <span class="text-xs text-slate-500">Câu bỏ trống tính là sai.</span></form>{% endif %}
+</div>
+{% endif %}
+
+{% if board or not student %}
+<h2 class="text-lg font-semibold mt-8 mb-1">Xếp hạng đề này</h2>
+<p class="text-xs text-slate-500 mb-2">Điểm cao hơn xếp trên; cùng điểm thì nộp nhanh hơn xếp trên.</p>
+{{ rank_table(board, quiz=True, reset=not student, viol=(viol if not student else none)) }}{% endif %}
+
+{% if student and (att or st) %}
+<script>
+(function(){
+  document.addEventListener('keydown', function(e){
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if ((mod && ['c','x','a','p','s','u'].includes(k)) || e.key === 'F12' || (mod && e.shiftKey && ['i','j','c'].includes(k))) e.preventDefault();
+  });
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }); });
+  const name = {{ (g.user.full_name ~ ' · ' ~ g.user.username)|tojson }}.replace(/[<>&]/g, '');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200"><text x="20" y="110" transform="rotate(-25 170 100)" font-size="16" font-family="sans-serif" fill="rgba(0,0,0,0.1)">' + name + '</text></svg>';
+  const w = document.createElement('div');
+  w.style.cssText = 'position:fixed;inset:0;z-index:50;pointer-events:none;background-image:url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  document.body.appendChild(w);
+})();
+</script>
+{% endif %}
+{% if taking %}
+<script>
+(function(){
+  const form = document.getElementById('qf'), clock = document.getElementById('clock'), warn = document.getElementById('warn');
+  const post = function(url, full){ const fd = full ? new FormData(form) : new FormData(); fd.set('csrf', form.csrf.value); return fetch(url, {method:'POST', body: fd, keepalive:true}); };
+  form.addEventListener('change', function(){ post({{ url_for('quiz_save', qid=z.id)|tojson }}, true); });
+  let n = {{ st.violations }}, last = 0;
+  function left(){
+    const t = Date.now(); if (t - last < 2000) return; last = t; n++;
+    post({{ url_for('quiz_violation', qid=z.id)|tojson }}, false);
+    warn.textContent = 'Bạn đã rời khỏi trang ' + n + ' lần — giáo viên sẽ thấy.';
+  }
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) left(); });
+  window.addEventListener('blur', left);
+  const rem = {{ remaining|tojson }};
+  if (rem === null) { clock.textContent = 'Không giới hạn'; return; }
+  const end = Date.now() + rem;
+  (function tick(){
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    if (s <= 60) clock.classList.add('text-red-600');
+    if (s === 0) { form.submit(); return; }
+    setTimeout(tick, 250);
+  })();
+})();
+</script>
+{% endif %}
+{% endblock %}

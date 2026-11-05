@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_rank.html" import rank_table with context %}{% block title %}Xếp hạng{% endblock %}
+{% block body %}
+<h1 class="text-2xl font-bold mb-1">Bảng xếp hạng học sinh</h1>
+<p class="text-sm text-slate-500 mb-4">Xếp theo tổng điểm các đề trắc nghiệm (mỗi đề tối đa 10 điểm). Bằng điểm thì ai có tổng thời gian hoàn thành ngắn hơn xếp trên.</p>
+{% if me %}<div class="mb-4 bg-py-dark text-white rounded p-4"><span class="text-3xl font-bold text-py-yellow">#{{ me.rank }}</span> <span class="text-slate-300">/ {{ board|length }} học sinh · {{ '%.2f'|format(me.total) }} điểm · {{ me.n }} đề · tổng thời gian {{ me.tsec|dur }}</span></div>{% endif %}
+{{ rank_table(board) }}
+{% endblock %}
